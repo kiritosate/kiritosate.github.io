@@ -66,14 +66,22 @@
         tools.append(download,copy,status);card.append(link,tools);grid.append(card);
       });
     };
+    const makeHighResolutionQr=link=>{
+      const size=1024,padding=128,holder=document.createElement('div');
+      holder.style.cssText='position:fixed;left:-10000px;top:0;visibility:hidden';document.body.append(holder);
+      new QRCode(holder,{text:link,width:size,height:size,colorDark:'#30242a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+      const source=holder.querySelector('canvas');
+      if(!source){holder.remove();throw new Error('QR canvas unavailable');}
+      const output=document.createElement('canvas');output.width=size+padding*2;output.height=size+padding*2;
+      const context=output.getContext('2d');context.fillStyle='#ffffff';context.fillRect(0,0,output.width,output.height);context.imageSmoothingEnabled=false;context.drawImage(source,padding,padding,size,size);holder.remove();return output;
+    };
     grid.addEventListener('click',async event=>{
       const button=event.target.closest('[data-qr-action]');if(!button)return;
-      const card=button.closest('.page-card'),canvas=card.querySelector('.qr-code canvas'),status=card.querySelector('.qr-status');
-      if(!canvas){status.textContent='QR code is unavailable.';return;}
-      const png=canvas.toDataURL('image/png');
+      const card=button.closest('.page-card'),status=card.querySelector('.qr-status');
+      let canvas;try{canvas=makeHighResolutionQr(card.querySelector('.card-link').href);}catch{status.textContent='QR code is unavailable.';return;}
       if(button.dataset.qrAction==='download'){
         const folder=card.querySelector('.card-footer span').textContent;
-        const file=document.createElement('a');file.href=png;file.download=`${folder}-qr.png`;file.click();status.textContent='QR code downloaded.';return;
+        const file=document.createElement('a');file.href=canvas.toDataURL('image/png');file.download=`${folder}-qr.png`;file.click();status.textContent='High-resolution QR downloaded (1280 × 1280).';return;
       }
       try{
         if(!navigator.clipboard?.write||!window.ClipboardItem)throw new Error('Image clipboard unavailable');
