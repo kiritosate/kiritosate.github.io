@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Romantic Site Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/"><span class="brand-mark">♥</span> keepsake <span class="brand-light">studio</span></a><span class="top-note">A little love, made shareable</span></header>
+  <main class="layout">
+    <aside class="intro">
+      <div class="eyebrow">ROMANTIC WEBSITE BUILDER</div>
+      <h1>Make something<br><em>only they’ll have.</em></h1>
+      <p>Fill in the story, add your photos and song, and create a ready-to-share website in seconds.</p>
+      <div class="steps"><div><b>01</b><span>Tell your story</span></div><div><b>02</b><span>Add your memories</span></div><div><b>03</b><span>Get a private link</span></div></div>
+      <div class="preview-card"><div class="preview-heart">♡</div><p>Every love story<br>deserves its own little corner.</p><span>MADE WITH LOVE</span></div>
+    </aside>
+    <section class="form-panel">
+      {% if created_slug %}
+      <div class="success"><div class="success-icon">✓</div><div><strong>Your website is ready!</strong><p>Folder created: <code>{{ created_slug }}</code></p><a href="/{{ created_slug }}/" target="_blank" rel="noopener">Open your new website ↗</a><div class="share-row"><input class="share-link" aria-label="Website link" readonly value="{{ request.host_url }}{{ created_slug }}/"><button type="button" class="copy-link" data-link="{{ request.host_url }}{{ created_slug }}/">Copy link</button></div><small class="copy-status" aria-live="polite"></small></div></div>
+      {% endif %}
+      {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="error">{{ message }}</div>{% endfor %}{% endwith %}
+      <div class="form-heading"><span>YOUR DETAILS</span><h2>Build your love page</h2><p>Fields marked with <i>*</i> are needed to create the page.</p></div>
+      <form action="{{ url_for('create_site') }}" method="post" enctype="multipart/form-data">
+        <section class="form-section"><div class="section-title"><span class="number">01</span><div><h3>Who is it for?</h3><p>Choose a name for their page link.</p></div></div>
+          <div class="field-grid"><label>Recipient’s last name <i>*</i><input name="lastname" required maxlength="80" placeholder="e.g. Santos"></label><label>Page title <i>*</i><input name="page_title" required maxlength="100" placeholder="My Special Someone"></label></div>
+          <label>Subtitle<input name="subtitle" placeholder="A few words that feel like your story..."></label>
+          <div class="field-grid"><label>Footer note<input name="footer" placeholder="Made with love, always."></label><label>Relationship start date<input name="start_date" type="date"></label></div>
+          <label class="check"><input type="checkbox" name="anniversary_enabled" checked><span>Show the togetherness counter</span></label><label>Counter label<input name="counter_label" value="Days of Love &amp; Togetherness"></label>
+        </section>
+
+        <section class="form-section"><div class="section-title"><span class="number">02</span><div><h3>Write a letter</h3><p>Your words are the heart of the page.</p></div></div>
+          <label class="check"><input type="checkbox" name="letter_enabled" checked><span>Include the love letter</span></label>
+          <label>Greeting<input name="greeting" placeholder="Dearest love,"></label>
+          <label>Letter paragraphs <small>One paragraph per line</small><textarea name="letter_paragraphs" rows="5" placeholder="Write your first paragraph...&#10;Add another paragraph on a new line."></textarea></label>
+          <div class="field-grid"><label>Closing<input name="closing" placeholder="Forever yours,"></label><label>Your name<input name="sender" placeholder="Your admirer ♥"></label></div>
+        </section>
+
+        <section class="form-section"><div class="section-title"><span class="number">03</span><div><h3>Save your memories</h3><p>Upload photos to preview each one, then enter its caption and description.</p></div></div>
+          <label class="check"><input type="checkbox" name="gallery_enabled" checked><span>Include the photo gallery</span></label>
+          <div class="field-grid"><label>Gallery title<input name="gallery_title" value="Captured Moments"></label><label>Gallery subtitle<input name="gallery_subtitle" placeholder="Our favorite memories together."></label></div>
+          <label class="upload"> <span class="upload-icon">＋</span><span><b>Select photos</b><small>JPG, PNG, GIF or WebP · up to 64 MB total</small></span><input type="file" id="photos-input" name="photos" accept="image/jpeg,image/png,image/gif,image/webp" multiple></label>
+          <div id="photo-preview-list" class="photo-preview-list"><p class="empty-photos">Your selected photos and caption fields will appear here.</p></div>
+        </section>
+
+        <section class="form-section"><div class="section-title"><span class="number">04</span><div><h3>Add a secret note</h3><p>A sweet message tucked inside an envelope.</p></div></div>
+          <label class="check"><input type="checkbox" name="secret_enabled" checked><span>Include the secret note</span></label>
+          <label>Section title<input name="secret_title" value="A Little Secret Note"></label><label>Secret message<textarea name="secret_message" rows="2" placeholder="You are my favorite place to go..."></textarea></label>
+          <div class="field-grid"><label>Signature<input name="secret_signature" placeholder="Always &amp; Forever ♥"></label><label>Closed envelope text<input name="closed_text" value="Click to Open"></label></div>
+        </section>
+
+        <section class="form-section"><div class="section-title"><span class="number">05</span><div><h3>Little reasons</h3><p>One reason per line: icon | title | description. Use Font Awesome names like fa-heart.</p></div></div>
+          <label class="check"><input type="checkbox" name="reasons_enabled" checked><span>Include reasons you love them</span></label>
+          <label>Section title<input name="reasons_title" value="Reasons Why I Love You"></label><label>Reasons<textarea name="reasons" rows="4" placeholder="fa-star | Your kind heart | You care for everyone around you.&#10;fa-smile | Your laugh | You always make me smile."></textarea></label>
+        </section>
+
+        <section class="form-section"><div class="section-title"><span class="number">06</span><div><h3>Pick your song</h3><p>Add a song to play in the background.</p></div></div>
+          <label class="check"><input type="checkbox" name="music_enabled" checked><span>Include the music player</span></label><div class="field-grid"><label>Song title<input name="music_title" value="Our Song"></label><label>Artist<input name="music_artist" placeholder="Artist name"></label></div>
+          <label class="upload"><span class="upload-icon">♫</span><span><b>Choose an audio file</b><small>MP3, OGG, WAV or M4A</small></span><input type="file" name="music" accept="audio/mpeg,audio/ogg,audio/wav,audio/mp4"></label><div id="music-name" class="file-names">No song selected</div>
+          <label class="check"><input type="checkbox" name="music_autoplay" checked><span>Try to start music automatically</span></label>
+          <p class="music-note">Browsers may block sound until the visitor interacts with the page. If that happens, they can start it with the play button.</p>
+          <label class="check"><input type="checkbox" name="music_loop" checked><span>Repeat the song</span></label>
+        </section>
+        <div class="submit-row"><p>Your page is created in its own folder with a random 24-character key.</p><button type="submit">Create their website <span>→</span></button></div>
+      </form>
+    </section>
+  </main>
+  <script>
+    const photoInput=document.getElementById('photos-input');
+    const photoList=document.getElementById('photo-preview-list');
+    photoInput.addEventListener('change',()=>{
+      photoList.replaceChildren();
+      Array.from(photoInput.files).forEach((file,index)=>{
+        const card=document.createElement('article'); card.className='photo-preview-card';
+        const image=document.createElement('img'); image.src=URL.createObjectURL(file); image.alt='Preview of '+file.name;
+        const fields=document.createElement('div'); fields.className='photo-preview-fields';
+        const filename=document.createElement('div'); filename.className='photo-filename'; filename.textContent=file.name;
+        const captionLabel=document.createElement('label'); captionLabel.textContent='Caption';
+        const caption=document.createElement('input'); caption.type='text'; caption.name='photo_captions'; caption.placeholder='Add a caption'; caption.maxLength=120;
+        const altLabel=document.createElement('label'); altLabel.textContent='Photo description';
+        const alt=document.createElement('input'); alt.type='text'; alt.name='photo_alts'; alt.placeholder='Describe this photo'; alt.maxLength=200;
+        captionLabel.append(caption); altLabel.append(alt); fields.append(filename,captionLabel,altLabel); card.append(image,fields); photoList.append(card);
+      });
+      if(!photoInput.files.length) photoList.innerHTML='<p class="empty-photos">Your selected photos and caption fields will appear here.</p>';
+    });
+    const musicInput=document.querySelector('[name="music"]');
+    musicInput.addEventListener('change',()=>document.getElementById('music-name').textContent=musicInput.files[0]?.name||'No song selected');
+    document.querySelector('.copy-link')?.addEventListener('click',async event=>{
+      const button=event.currentTarget, link=button.dataset.link, field=document.querySelector('.share-link'), status=document.querySelector('.copy-status');
+      try {
+        if(navigator.clipboard?.writeText) await navigator.clipboard.writeText(link);
+        else throw new Error('Clipboard access unavailable');
+        button.textContent='Copied!'; status.textContent='Link copied to clipboard.';
+      } catch {
+        field.focus(); field.select(); field.setSelectionRange(0,field.value.length);
+        const copied=document.execCommand('copy');
+        button.textContent=copied?'Copied!':'Select link';
+        status.textContent=copied?'Link copied to clipboard.':'Link selected. Copy it with Ctrl+C or Cmd+C.';
+      }
+    });
+  </script>
+</body>
+</html>
