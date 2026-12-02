@@ -44,7 +44,27 @@ def save_upload(file, folder: Path, allowed: set[str]) -> str | None:
     return stored_name
 
 
+def register_page_in_index(slug: str) -> None:
+    index_path = ROOT / "index.html"
+    content = index_path.read_text(encoding="utf-8")
+    match = re.search(r"(const pageFolders\s*=\s*\[)(.*?)(\];)", content, flags=re.DOTALL)
+    if not match:
+        return
+    folders = re.findall(r"['\"]([^'\"]+)['\"]", match.group(2))
+    if slug in folders:
+        return
+    folders.append(slug)
+    entries = ",\n      ".join(json.dumps(folder, ensure_ascii=False) for folder in folders)
+    replacement = f"{match.group(1)}\n      {entries}\n    {match.group(3)}"
+    index_path.write_text(content[:match.start()] + replacement + content[match.end():], encoding="utf-8")
+
+
 @app.get("/")
+def home():
+    return send_from_directory(ROOT, "index.html")
+
+
+@app.get("/dashboard")
 def dashboard():
     return render_template("dashboard.html")
 
@@ -146,19 +166,20 @@ def create_site():
         flash(str(error), "error")
         return redirect(url_for("dashboard"))
 
+    register_page_in_index(slug)
     return render_template("dashboard.html", created_slug=slug)
 
 
 @app.get("/<slug>/")
 def generated_site(slug: str):
-    if not re.fullmatch(r"[a-z0-9-]+-[a-f0-9]{24}", slug) or not (OUTPUT_DIR / slug / "index.html").is_file():
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", slug) or not (OUTPUT_DIR / slug / "index.html").is_file():
         return "Not found", 404
     return send_from_directory(OUTPUT_DIR / slug, "index.html")
 
 
 @app.get("/<slug>/<path:filename>")
 def generated_assets(slug: str, filename: str):
-    if not re.fullmatch(r"[a-z0-9-]+-[a-f0-9]{24}", slug) or not (OUTPUT_DIR / slug / "index.html").is_file():
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", slug) or not (OUTPUT_DIR / slug / "index.html").is_file():
         return "Not found", 404
     return send_from_directory(OUTPUT_DIR / slug, filename)
 

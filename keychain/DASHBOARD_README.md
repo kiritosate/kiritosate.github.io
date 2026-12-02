@@ -19,7 +19,7 @@ py -m pip install -r requirements.txt
 py app.py
 ```
 
-Open `http://127.0.0.1:5000`. The dashboard is intended for local use. Keep the development server on your own machine; Flask's built-in server is not a production deployment server.
+Open `http://127.0.0.1:5000/dashboard` to use the builder. The root URL displays the keepsake directory. The dashboard is intended for local use. Keep the development server on your own machine; Flask's built-in server is not a production deployment server.
 
 New folders are also static GitHub Pages sites when pushed to this repository. The dashboard itself requires Python and Flask and does not run on GitHub Pages.
 
