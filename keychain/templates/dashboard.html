@@ -20,7 +20,7 @@
     </aside>
     <section class="form-panel">
       {% if created_slug %}
-      <div class="success"><div class="success-icon">✓</div><div><strong>Your website is ready!</strong><p>Folder created: <code>{{ created_slug }}</code></p><a href="/{{ created_slug }}/" target="_blank" rel="noopener">Open your new website ↗</a><div class="share-row"><input class="share-link" aria-label="Website link" readonly value="{{ request.host_url }}{{ created_slug }}/"><button type="button" class="copy-link" data-link="{{ request.host_url }}{{ created_slug }}/">Copy link</button></div><small class="copy-status" aria-live="polite"></small></div></div>
+      <div class="success"><div class="success-icon">✓</div><div><strong>Your website is ready!</strong><p>Folder created: <code>{{ created_slug }}</code></p><a href="/{{ created_slug }}/" target="_blank" rel="noopener">Open your new website ↗</a><a class="download-link" href="/{{ created_slug }}/website-link.txt" download="{{ created_slug }}-link.txt">Save link</a><div class="share-row"><input class="share-link" aria-label="Website link" readonly value="{{ request.host_url }}{{ created_slug }}/"><button type="button" class="copy-link" data-link="{{ request.host_url }}{{ created_slug }}/">Copy link</button></div><small class="copy-status" aria-live="polite"></small></div></div>
       {% endif %}
       {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="error">{{ message }}</div>{% endfor %}{% endwith %}
       <div class="form-heading"><span>YOUR DETAILS</span><h2>Build your love page</h2><p>Fields marked with <i>*</i> are needed to create the page.</p></div>

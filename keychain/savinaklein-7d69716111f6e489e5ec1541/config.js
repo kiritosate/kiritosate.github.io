@@ -86,7 +86,7 @@ window.SITE_CONFIG = {
   },
   "music": {
     "enabled": true,
-    "autoplay": false,
+    "autoplay": true,
     "title": "you look like you love me",
     "artist": "Ella Langley",
     "source": "assets/music/ba9d39fd-convert.mp3",

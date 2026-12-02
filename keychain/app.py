@@ -139,6 +139,7 @@ def create_site():
             "Generated romantic website. Open index.html or publish this folder as a static site.\n",
             encoding="utf-8",
         )
+        (destination / "website-link.txt").write_text(f"/{slug}/\n", encoding="utf-8")
     except (OSError, ValueError) as error:
         if destination.exists():
             shutil.rmtree(destination, ignore_errors=True)
