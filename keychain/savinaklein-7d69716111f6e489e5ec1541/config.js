@@ -8,7 +8,7 @@ window.SITE_CONFIG = {
   "anniversary": {
     "enabled": true,
     "label": "Days of Love & Togetherness",
-    "startDate": "2025-12-02",
+    "startDate": "2024-12-02",
     "showDays": true,
     "showHours": true,
     "showMinutes": true,
